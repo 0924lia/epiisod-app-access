@@ -20,7 +20,7 @@ Then visit http://localhost:4317. Fonts (Albert Sans, Playfair Display) load fro
 
 ## V3 as Lottie
 
-`lottie/v3-crest.json` is the V3 crest as a Lottie file (192×192, 60 fps, markers `connect`, `unlock`, `relock`). The default resting crest is `lottie/v3-locked.json` (one still frame), and the three steps are also split into `lottie/v3-connect.json`, `lottie/v3-unlocked.json` and `lottie/v3-relock.json`, each starting at frame 0. `lottie/v3-shimmer.json` is the full-colour crest with only the light sweep (124×124, 2 s loop). Preview both at `lottie/index.html`. It is generated from the SVGs in `assets/` and the CSS timings by:
+`lottie/v3-crest.json` is the V3 crest as a Lottie file (126×126, 60 fps, transparent background, crest filling 98% of the frame, markers `connect`, `unlock`, `relock`). The default resting crest is `lottie/v3-locked.json` (one still frame), and the three steps are also split into `lottie/v3-connect.json`, `lottie/v3-unlocked.json` and `lottie/v3-relock.json`, each starting at frame 0. `lottie/v3-shimmer.json` is the full-colour crest with only the light sweep (same 126×126 frame, 2 s loop). Preview both at `lottie/index.html`. It is generated from the SVGs in `assets/` and the CSS timings by:
 
 ```bash
 python3 tools/gen_v3_lottie.py

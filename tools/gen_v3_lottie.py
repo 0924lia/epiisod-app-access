@@ -2,8 +2,9 @@
 
     python3 tools/gen_v3_lottie.py   -> writes lottie/v3-crest.json and lottie/v3-shimmer.json
 
-Canvas 192x192 at 60 fps: the 124x124 crest sits in the middle with 34 px
-of room on every side for the warm glow (same as the .halo in index.html).
+Canvas 126x126 at 60 fps with a transparent background: the 124x124 crest
+fills 98% of it (1 px on every side), so the app controls the size with its
+own view. The warm glow is fitted inside the frame so it never gets cut off.
 
 Markers (play these from the app; text, countdown and the 5 s hold stay native):
   connect  0-90    outline traces round the quatrefoil, glow builds with it
@@ -20,8 +21,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, "assets")
 OUT = os.path.join(ROOT, "lottie", "v3-crest.json")
 
-FR, W, H = 60, 192, 192
-PAD = 34                        # crest offset inside the canvas
+FR, W, H = 60, 126, 126
+PAD = 1                         # crest offset inside the canvas (124 / 126 = 98%)
 CX = CY = PAD + 62              # crest centre
 OP = 271
 
@@ -256,10 +257,11 @@ layers.append(layer(next(ind), "Warm", [crest_group("Crest", "v3c-logo.svg", gol
 layers.append(layer(next(ind), "Crest", [crest_group("Crest", "v3-logo.svg", fill(hexrgb("#B6945F")))],
                     o=st(28)))
 
-# glow: radial-gradient(circle, ...) on a 192 px disc -> farthest-corner radius
-R = 96 * math.sqrt(2)
+# glow: same colours and stops as the CSS radial-gradient, scaled so its last stop (66%)
+# lands on the frame edge; in the prototype it spread 34 px past the crest.
+R = (W / 2) / .66
 halo = group("Glow", [
-    {"ty": "el", "nm": "Disc", "d": 1, "p": st([CX, CY]), "s": st([192, 192])},
+    {"ty": "el", "nm": "Disc", "d": 1, "p": st([CX, CY]), "s": st([W, H])},
     grad(2, (CX, CY), (CX + R, CY),
          [(0, hexrgb("#DEBA8C")), (.4, hexrgb("#B6945F")), (.66, hexrgb("#B6945F"))],
          [(0, .14), (.4, .05), (.66, 0)])])
@@ -318,18 +320,18 @@ part("v3-unlocked.json", U, UNLOCK_END, "unlocked")
 part("v3-relock.json", UNLOCK_END, RELOCK_END, "relock")
 
 # ---------- shimmer only: the full-colour crest with the same light sweep, on a loop ----------
-# 124x124 (no glow, so no padding). One 0.8 s sweep, then a 1.2 s rest: 2 s per loop.
+# Same 126x126 frame as the other files. One 0.8 s sweep, then a 1.2 s rest: 2 s per loop.
 SH_OP = 120
-off = st([-PAD, -PAD, 0])                                # crest groups are drawn at PAD; shift back to 0
+off = st([0, 0, 0])
 sweep_o = kf([(0, 0, SHEEN_EASE), (7.2, 100, SHEEN_EASE), (40.8, 100, SHEEN_EASE), (48, 0, None)])
-sweep_p = {"s": True, "x": kf([(0, -248 - PAD, SHEEN_EASE), (48, -PAD, None)]), "y": st(-PAD)}
+sweep_p = {"s": True, "x": kf([(0, -248, SHEEN_EASE), (48, 0, None)]), "y": st(0)}
 shimmer_layers = [
     layer(1, "Sheen matte", [crest_group("Crest", "v3u-logo.svg", fill([1, 1, 1]))], p=off, td=True),
     layer(2, "Sheen", [sheen_band], o=sweep_o, p=sweep_p, tt=1),
     layer(3, "Crest", [crest_group("Crest", "v3u-logo.svg", gold())], p=off),
 ]
 for L_ in shimmer_layers: L_["op"] = SH_OP
-shimmer = {"v": "5.12.2", "fr": FR, "ip": 0, "op": SH_OP, "w": 124, "h": 124, "nm": "EPIISOD V3 crest shimmer",
+shimmer = {"v": "5.12.2", "fr": FR, "ip": 0, "op": SH_OP, "w": W, "h": H, "nm": "EPIISOD V3 crest shimmer",
            "ddd": 0, "assets": [], "layers": shimmer_layers,
            "markers": [{"tm": 0, "cm": "shimmer", "dr": 48}]}
 OUT2 = os.path.join(ROOT, "lottie", "v3-shimmer.json")

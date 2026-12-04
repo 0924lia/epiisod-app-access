@@ -32,7 +32,7 @@ h1{font-family:"Playfair Display",serif;font-weight:400;font-size:clamp(26px,4vw
 .card{position:relative;width:327px;height:200px;border-radius:8px;overflow:hidden;border:1px solid #74615a;
   background:linear-gradient(192.26deg,#3a1f15 5.7%,#24120c 41.28%,#170a05 97.62%);transform:scale(var(--k,1.25));transform-origin:center;margin:24px 0}
 @media(max-width:420px){.card{--k:1}}
-.card #anim{position:absolute;left:134px;top:-5px;width:192px;height:192px}
+.card #anim{position:absolute;left:167px;top:28px;width:126px;height:126px}
 .card .label{position:absolute;left:19px;top:15px;font-size:12px;line-height:18px;color:#a59994;letter-spacing:.02em}
 .card .room{position:absolute;left:19px;top:80px;font:400 32px/1 "Playfair Display",serif;color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
@@ -62,7 +62,7 @@ li{margin:4px 0}
 .tile{width:200px;height:200px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(192.26deg,#3a1f15 5.7%,#24120c 41.28%,#170a05 97.62%);border:1px solid #74615a}
 .tile.light{background:#f4f2f0;border-color:var(--line)}
 .tiles{display:flex;gap:12px;flex-wrap:wrap}
-#shim1,#shim2{width:124px;height:124px}
+#shim1,#shim2{width:126px;height:126px}
 .steps{margin-top:24px}
 .steps .head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .steps .head h2{margin:0}
@@ -72,7 +72,10 @@ li{margin:4px 0}
 .step{display:flex;flex-direction:column;gap:10px}
 .step .tile{width:100%;max-width:220px;height:auto;aspect-ratio:1;transition:box-shadow .2s}
 .step .tile.on{box-shadow:0 0 0 2px var(--accent)}
-.step .tile > div{width:192px;max-width:88%;aspect-ratio:1}
+.steps[data-bg=light] .tile{background:#f4f2f0;border-color:var(--line)}
+.steps[data-bg=check] .tile{background:repeating-conic-gradient(#d9d4cf 0 25%,#f7f5f3 0 50%) 0 0/16px 16px;border-color:var(--line)}
+.steps[data-bg=check] .tile > div,.steps[data-bg=light] .tile > div{outline:1px dashed rgba(137,109,66,.55);outline-offset:0}
+.step .tile > div{width:126px;max-width:82%;aspect-ratio:1}
 .step h3{font-size:15px;font-weight:600;margin:0}
 .step p{margin:0;font-size:14px;color:var(--muted)}
 .step .meta{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
@@ -131,7 +134,7 @@ li{margin:4px 0}
       <h2 style="margin-top:18px">For the app</h2>
       <ul>
         <li>Four files, one per state: <a href="v3-locked.json" download>locked</a>, <a href="v3-connect.json" download>connect</a>, <a href="v3-unlocked.json" download>unlocked</a> and <a href="v3-relock.json" download>relock</a> (shown below). All three in one file with markers: <a href="v3-crest.json" download>v3-crest.json</a>.</li>
-        <li>192×192, 60 fps. The crest is centred with 34 px around it for the glow; place it so the crest sits where it does on the card.</li>
+        <li>126×126, 60 fps, transparent background. The crest fills 98% of the frame (1 px on each side), so size it with your own view. On the card it is 124 pt, top-left at 168, 29.</li>
         <li>Show locked by default. Connect on tap (hold its last frame if the lock is slow), unlocked on success (hold its last frame for the native 5 s countdown), then relock, which ends on the locked crest.</li>
         <li>No text, expressions, blur or image layers; outline and sweep use alpha mattes and trim paths.</li>
       </ul>
@@ -141,7 +144,12 @@ li{margin:4px 0}
   <section class="panel steps" aria-labelledby="steps-h">
     <div class="head">
       <h2 id="steps-h">Four files, one per state</h2>
-      <button class="btn" id="seq">Play in order</button>
+      <div class="row" style="margin:0">
+        <div class="seg" role="group" aria-label="Tile background">
+          <button data-bg="card" aria-pressed="true">Card</button><button data-bg="light" aria-pressed="false">Light</button><button data-bg="check" aria-pressed="false">Transparent</button>
+        </div>
+        <button class="btn" id="seq">Play in order</button>
+      </div>
     </div>
     <div class="grid3">
       <div class="step">
@@ -173,7 +181,7 @@ li{margin:4px 0}
         <a href="v3-relock.json" download>Download v3-relock.json</a>
       </div>
     </div>
-    <p class="lede" style="margin-top:14px;font-size:14px">Each animated tile loops with a 1 s pause on its last frame. All four are 192×192 at 60 fps. Locked is the same picture as the first frame of connect and the last frame of relock, so each file picks up exactly where the previous one ends. "Play in order" runs locked → connect → unlocked → relock → locked to show the hand-off.</p>
+    <p class="lede" style="margin-top:14px;font-size:14px">Each animated tile loops with a 1 s pause on its last frame. All four are 126×126 at 60 fps with a transparent background; the crest fills 98% of the frame. Switch the tiles to "Transparent" to see the frame edge (dashed). Locked is the same picture as the first frame of connect and the last frame of relock, so each file picks up exactly where the previous one ends. "Play in order" runs locked → connect → unlocked → relock → locked to show the hand-off.</p>
   </section>
 
   <section class="panel shim">
@@ -185,7 +193,7 @@ li{margin:4px 0}
       <h2>Shimmer only</h2>
       <p class="lede" style="margin:0">The full-colour crest with just the light sweep, for places that need the logo without the unlock: a splash, a loading state or the unlocked hold.</p>
       <ul>
-        <li>File: <a href="v3-shimmer.json" download>v3-shimmer.json</a>, 124×124, 60 fps, 2 s long.</li>
+        <li>File: <a href="v3-shimmer.json" download>v3-shimmer.json</a>, 126×126 like the others, 60 fps, 2 s long.</li>
         <li>One 0.8 s sweep (marker <code>shimmer</code>, frames 0–48), then 1.2 s of still crest, so it can loop as is.</li>
         <li>Same sweep, angle and colour as in the V3 unlock. The crest has no background, so it works on dark or light.</li>
       </ul>
@@ -264,6 +272,10 @@ li{margin:4px 0}
       later(() => { lock.tile.classList.remove('on'); moving[0].tile.classList.add('on'); moving[0].a.goToAndPlay(0, true); }, 1000);
     });
   }
+  document.querySelectorAll('[data-bg]').forEach(b => b.addEventListener('click', () => {
+    document.querySelector('.steps').dataset.bg = b.dataset.bg;
+    document.querySelectorAll('[data-bg]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  }));
   window.__anim = anim;
 }
 </script>
