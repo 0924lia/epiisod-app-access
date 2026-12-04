@@ -62,7 +62,7 @@ li{margin:4px 0}
 .tile{width:200px;height:200px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(192.26deg,#3a1f15 5.7%,#24120c 41.28%,#170a05 97.62%);border:1px solid #74615a}
 .tile.light{background:#f4f2f0;border-color:var(--line)}
 .tiles{display:flex;gap:12px;flex-wrap:wrap}
-#shim1,#shim2{width:126px;height:126px}
+#shim1{width:126px;height:126px}
 .steps{margin-top:24px}
 .steps .head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .steps .head h2{margin:0}
@@ -72,8 +72,7 @@ li{margin:4px 0}
 .step{display:flex;flex-direction:column;gap:10px}
 .step .tile{width:100%;max-width:220px;height:auto;aspect-ratio:1;transition:box-shadow .2s}
 .step .tile.on{box-shadow:0 0 0 2px var(--accent)}
-.steps[data-bg=light] .tile{background:#f4f2f0;border-color:var(--line)}
-.steps[data-bg=check] .tile{background:repeating-conic-gradient(#d9d4cf 0 25%,#f7f5f3 0 50%) 0 0/16px 16px;border-color:transparent;border-radius:0}
+.tile.check{background:repeating-conic-gradient(#d9d4cf 0 25%,#f7f5f3 0 50%) 0 0/16px 16px;border:0;border-radius:0}
 .step .tile > div{width:126px;max-width:82%;aspect-ratio:1}
 .step h3{font-size:15px;font-weight:600;margin:0}
 .step p{margin:0;font-size:14px;color:var(--muted)}
@@ -144,49 +143,45 @@ li{margin:4px 0}
     <div class="head">
       <h2 id="steps-h">Four files, one per state</h2>
       <div class="row" style="margin:0">
-        <div class="seg" role="group" aria-label="Tile background">
-          <button data-bg="card" aria-pressed="true">Card</button><button data-bg="light" aria-pressed="false">Light</button><button data-bg="check" aria-pressed="false">Transparent</button>
-        </div>
         <button class="btn" id="seq">Play in order</button>
       </div>
     </div>
     <div class="grid3">
       <div class="step">
-        <div class="tile"><div id="st-locked"></div></div>
+        <div class="tile check"><div id="st-locked"></div></div>
         <h3>Locked</h3>
         <p class="meta">Still · 1 frame</p>
         <p>The default resting crest, shown before a tap and after relock.</p>
         <a href="v3-locked.json" download>Download v3-locked.json</a>
       </div>
       <div class="step">
-        <div class="tile"><div id="st-connect"></div></div>
+        <div class="tile check"><div id="st-connect"></div></div>
         <h3>Connect</h3>
         <p class="meta">1.5 s · 91 frames</p>
         <p>Play on tap. If the lock answers later, keep the last frame until it does.</p>
         <a href="v3-connect.json" download>Download v3-connect.json</a>
       </div>
       <div class="step">
-        <div class="tile"><div id="st-unlocked"></div></div>
+        <div class="tile check"><div id="st-unlocked"></div></div>
         <h3>Unlocked</h3>
         <p class="meta">2.4 s · 145 frames</p>
         <p>Play on success, then keep the last frame while the native "Relocks in 5s" counts down.</p>
         <a href="v3-unlocked.json" download>Download v3-unlocked.json</a>
       </div>
       <div class="step">
-        <div class="tile"><div id="st-relock"></div></div>
+        <div class="tile check"><div id="st-relock"></div></div>
         <h3>Relocked</h3>
         <p class="meta">0.6 s · 37 frames</p>
         <p>Play when the countdown ends. It finishes on the resting crest.</p>
         <a href="v3-relock.json" download>Download v3-relock.json</a>
       </div>
     </div>
-    <p class="lede" style="margin-top:14px;font-size:14px">Each animated tile loops with a 1 s pause on its last frame. All four are 126×126 at 60 fps with a transparent background; the crest fills 98% of the frame. Switch the tiles to "Transparent" to see them on a checkerboard: nothing but the crest is drawn, with no border or background. Locked is the same picture as the first frame of connect and the last frame of relock, so each file picks up exactly where the previous one ends. "Play in order" runs locked → connect → unlocked → relock → locked to show the hand-off.</p>
+    <p class="lede" style="margin-top:14px;font-size:14px">Each animated tile loops with a 1 s pause on its last frame. All four are 126×126 at 60 fps with a transparent background; the crest fills 98% of the frame. The checkerboard shows the transparency: nothing but the crest is drawn, with no border or background. Locked is the same picture as the first frame of connect and the last frame of relock, so each file picks up exactly where the previous one ends. "Play in order" runs locked → connect → unlocked → relock → locked to show the hand-off.</p>
   </section>
 
   <section class="panel shim">
     <div class="tiles">
-      <div class="tile" aria-label="Shimmer on the dark card colour"><div id="shim1"></div></div>
-      <div class="tile light" aria-label="Shimmer on a light background"><div id="shim2"></div></div>
+      <div class="tile check" aria-label="Shimmer on a transparent background"><div id="shim1"></div></div>
     </div>
     <div>
       <h2>Shimmer only</h2>
@@ -194,7 +189,7 @@ li{margin:4px 0}
       <ul>
         <li>File: <a href="v3-shimmer.json" download>v3-shimmer.json</a>, 126×126 like the others, 60 fps, 2 s long.</li>
         <li>One 0.8 s sweep (marker <code>shimmer</code>, frames 0–48), then 1.2 s of still crest, so it can loop as is.</li>
-        <li>Same sweep, angle and colour as in the V3 unlock. The crest has no background, so it works on dark or light.</li>
+        <li>Same sweep, angle and colour as in the V3 unlock. Transparent background, like the other files.</li>
       </ul>
     </div>
   </section>
@@ -239,7 +234,7 @@ li{margin:4px 0}
     speed = +b.dataset.speed; anim.setSpeed(speed);
     document.querySelectorAll('[data-speed]').forEach(x => x.setAttribute('aria-pressed', x === b));
   }));
-  ['shim1','shim2'].forEach(id => lottie.loadAnimation({container: document.getElementById(id), renderer: 'svg', loop: !matchMedia('(prefers-reduced-motion: reduce)').matches, autoplay: true, path: 'v3-shimmer.json'}));
+  ['shim1'].forEach(id => lottie.loadAnimation({container: document.getElementById(id), renderer: 'svg', loop: !matchMedia('(prefers-reduced-motion: reduce)').matches, autoplay: true, path: 'v3-shimmer.json'}));
   {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const names = ['locked', 'connect', 'unlocked', 'relock'];
@@ -271,10 +266,6 @@ li{margin:4px 0}
       later(() => { lock.tile.classList.remove('on'); moving[0].tile.classList.add('on'); moving[0].a.goToAndPlay(0, true); }, 1000);
     });
   }
-  document.querySelectorAll('[data-bg]').forEach(b => b.addEventListener('click', () => {
-    document.querySelector('.steps').dataset.bg = b.dataset.bg;
-    document.querySelectorAll('[data-bg]').forEach(x => x.setAttribute('aria-pressed', x === b));
-  }));
   window.__anim = anim;
 }
 </script>
