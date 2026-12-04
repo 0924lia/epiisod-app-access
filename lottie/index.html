@@ -73,8 +73,7 @@ li{margin:4px 0}
 .step .tile{width:100%;max-width:220px;height:auto;aspect-ratio:1;transition:box-shadow .2s}
 .step .tile.on{box-shadow:0 0 0 2px var(--accent)}
 .steps[data-bg=light] .tile{background:#f4f2f0;border-color:var(--line)}
-.steps[data-bg=check] .tile{background:repeating-conic-gradient(#d9d4cf 0 25%,#f7f5f3 0 50%) 0 0/16px 16px;border-color:var(--line)}
-.steps[data-bg=check] .tile > div,.steps[data-bg=light] .tile > div{outline:1px dashed rgba(137,109,66,.55);outline-offset:0}
+.steps[data-bg=check] .tile{background:repeating-conic-gradient(#d9d4cf 0 25%,#f7f5f3 0 50%) 0 0/16px 16px;border-color:transparent;border-radius:0}
 .step .tile > div{width:126px;max-width:82%;aspect-ratio:1}
 .step h3{font-size:15px;font-weight:600;margin:0}
 .step p{margin:0;font-size:14px;color:var(--muted)}
@@ -181,7 +180,7 @@ li{margin:4px 0}
         <a href="v3-relock.json" download>Download v3-relock.json</a>
       </div>
     </div>
-    <p class="lede" style="margin-top:14px;font-size:14px">Each animated tile loops with a 1 s pause on its last frame. All four are 126×126 at 60 fps with a transparent background; the crest fills 98% of the frame. Switch the tiles to "Transparent" to see the frame edge (dashed). Locked is the same picture as the first frame of connect and the last frame of relock, so each file picks up exactly where the previous one ends. "Play in order" runs locked → connect → unlocked → relock → locked to show the hand-off.</p>
+    <p class="lede" style="margin-top:14px;font-size:14px">Each animated tile loops with a 1 s pause on its last frame. All four are 126×126 at 60 fps with a transparent background; the crest fills 98% of the frame. Switch the tiles to "Transparent" to see them on a checkerboard: nothing but the crest is drawn, with no border or background. Locked is the same picture as the first frame of connect and the last frame of relock, so each file picks up exactly where the previous one ends. "Play in order" runs locked → connect → unlocked → relock → locked to show the hand-off.</p>
   </section>
 
   <section class="panel shim">
