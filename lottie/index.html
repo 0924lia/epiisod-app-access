@@ -57,6 +57,12 @@ li{margin:4px 0}
 .timeline{position:relative;height:30px;border-radius:6px;overflow:hidden;display:flex;margin:4px 0 14px;font-size:12px}
 .timeline span{display:grid;place-items:center;color:#fff;white-space:nowrap}
 .timeline i{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);left:0}
+.shim{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:24px}
+@media(min-width:960px){.shim{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:28px}}
+.tile{width:200px;height:200px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(192.26deg,#3a1f15 5.7%,#24120c 41.28%,#170a05 97.62%);border:1px solid #74615a}
+.tile.light{background:#f4f2f0;border-color:var(--line)}
+.tiles{display:flex;gap:12px;flex-wrap:wrap}
+#shim1,#shim2{width:124px;height:124px}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
@@ -118,6 +124,22 @@ li{margin:4px 0}
       </ul>
     </section>
   </div>
+
+  <section class="panel shim">
+    <div class="tiles">
+      <div class="tile" aria-label="Shimmer on the dark card colour"><div id="shim1"></div></div>
+      <div class="tile light" aria-label="Shimmer on a light background"><div id="shim2"></div></div>
+    </div>
+    <div>
+      <h2>Shimmer only</h2>
+      <p class="lede" style="margin:0">The full-colour crest with just the light sweep, for places that need the logo without the unlock: a splash, a loading state or the unlocked hold.</p>
+      <ul>
+        <li>File: <a href="v3-shimmer.json" download>v3-shimmer.json</a>, 124×124, 60 fps, 2 s long.</li>
+        <li>One 0.8 s sweep (marker <code>shimmer</code>, frames 0–48), then 1.2 s of still crest, so it can loop as is.</li>
+        <li>Same sweep, angle and colour as in the V3 unlock. The crest has no background, so it works on dark or light.</li>
+      </ul>
+    </div>
+  </section>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
@@ -159,6 +181,7 @@ li{margin:4px 0}
     speed = +b.dataset.speed; anim.setSpeed(speed);
     document.querySelectorAll('[data-speed]').forEach(x => x.setAttribute('aria-pressed', x === b));
   }));
+  ['shim1','shim2'].forEach(id => lottie.loadAnimation({container: document.getElementById(id), renderer: 'svg', loop: !matchMedia('(prefers-reduced-motion: reduce)').matches, autoplay: true, path: 'v3-shimmer.json'}));
   window.__anim = anim;
 }
 </script>

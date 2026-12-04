@@ -1,6 +1,6 @@
 """Generate the V3 crest Lottie from the prototype's own SVGs and CSS timings.
 
-    python3 tools/gen_v3_lottie.py            -> writes lottie/v3-crest.json
+    python3 tools/gen_v3_lottie.py   -> writes lottie/v3-crest.json and lottie/v3-shimmer.json
 
 Canvas 192x192 at 60 fps: the 124x124 crest sits in the middle with 34 px
 of room on every side for the warm glow (same as the .halo in index.html).
@@ -277,3 +277,23 @@ os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, "w") as f:
     json.dump(data, f, separators=(",", ":"))
 print(f"wrote {os.path.relpath(OUT, ROOT)}  {os.path.getsize(OUT) / 1024:.1f} KB, {len(layers)} layers")
+
+# ---------- shimmer only: the full-colour crest with the same light sweep, on a loop ----------
+# 124x124 (no glow, so no padding). One 0.8 s sweep, then a 1.2 s rest: 2 s per loop.
+SH_OP = 120
+off = st([-PAD, -PAD, 0])                                # crest groups are drawn at PAD; shift back to 0
+sweep_o = kf([(0, 0, SHEEN_EASE), (7.2, 100, SHEEN_EASE), (40.8, 100, SHEEN_EASE), (48, 0, None)])
+sweep_p = {"s": True, "x": kf([(0, -248 - PAD, SHEEN_EASE), (48, -PAD, None)]), "y": st(-PAD)}
+shimmer_layers = [
+    layer(1, "Sheen matte", [crest_group("Crest", "v3u-logo.svg", fill([1, 1, 1]))], p=off, td=True),
+    layer(2, "Sheen", [sheen_band], o=sweep_o, p=sweep_p, tt=1),
+    layer(3, "Crest", [crest_group("Crest", "v3u-logo.svg", gold())], p=off),
+]
+for L_ in shimmer_layers: L_["op"] = SH_OP
+shimmer = {"v": "5.12.2", "fr": FR, "ip": 0, "op": SH_OP, "w": 124, "h": 124, "nm": "EPIISOD V3 crest shimmer",
+           "ddd": 0, "assets": [], "layers": shimmer_layers,
+           "markers": [{"tm": 0, "cm": "shimmer", "dr": 48}]}
+OUT2 = os.path.join(ROOT, "lottie", "v3-shimmer.json")
+with open(OUT2, "w") as f:
+    json.dump(shimmer, f, separators=(",", ":"))
+print(f"wrote {os.path.relpath(OUT2, ROOT)}  {os.path.getsize(OUT2) / 1024:.1f} KB")
