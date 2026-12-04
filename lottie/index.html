@@ -66,8 +66,9 @@ li{margin:4px 0}
 .steps{margin-top:24px}
 .steps .head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .steps .head h2{margin:0}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-@media(max-width:700px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.grid3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid3{grid-template-columns:minmax(0,1fr)}}
 .step{display:flex;flex-direction:column;gap:10px}
 .step .tile{width:100%;max-width:220px;height:auto;aspect-ratio:1;transition:box-shadow .2s}
 .step .tile.on{box-shadow:0 0 0 2px var(--accent)}
@@ -129,9 +130,9 @@ li{margin:4px 0}
       </table>
       <h2 style="margin-top:18px">For the app</h2>
       <ul>
-        <li>Three files, one per step: <a href="v3-connect.json" download>connect</a>, <a href="v3-unlocked.json" download>unlocked</a> and <a href="v3-relock.json" download>relock</a> (shown below). All three in one file with markers: <a href="v3-crest.json" download>v3-crest.json</a>.</li>
+        <li>Four files, one per state: <a href="v3-locked.json" download>locked</a>, <a href="v3-connect.json" download>connect</a>, <a href="v3-unlocked.json" download>unlocked</a> and <a href="v3-relock.json" download>relock</a> (shown below). All three in one file with markers: <a href="v3-crest.json" download>v3-crest.json</a>.</li>
         <li>192×192, 60 fps. The crest is centred with 34 px around it for the glow; place it so the crest sits where it does on the card.</li>
-        <li>Connect on tap (hold its last frame if the lock is slow), unlocked on success (hold its last frame for the native 5 s countdown), then relock.</li>
+        <li>Show locked by default. Connect on tap (hold its last frame if the lock is slow), unlocked on success (hold its last frame for the native 5 s countdown), then relock, which ends on the locked crest.</li>
         <li>No text, expressions, blur or image layers; outline and sweep use alpha mattes and trim paths.</li>
       </ul>
     </section>
@@ -139,10 +140,17 @@ li{margin:4px 0}
 
   <section class="panel steps" aria-labelledby="steps-h">
     <div class="head">
-      <h2 id="steps-h">Three files, one per step</h2>
+      <h2 id="steps-h">Four files, one per state</h2>
       <button class="btn" id="seq">Play in order</button>
     </div>
     <div class="grid3">
+      <div class="step">
+        <div class="tile"><div id="st-locked"></div></div>
+        <h3>Locked</h3>
+        <p class="meta">Still · 1 frame</p>
+        <p>The default resting crest, shown before a tap and after relock.</p>
+        <a href="v3-locked.json" download>Download v3-locked.json</a>
+      </div>
       <div class="step">
         <div class="tile"><div id="st-connect"></div></div>
         <h3>Connect</h3>
@@ -165,7 +173,7 @@ li{margin:4px 0}
         <a href="v3-relock.json" download>Download v3-relock.json</a>
       </div>
     </div>
-    <p class="lede" style="margin-top:14px;font-size:14px">Each tile loops with a 1 s pause on its last frame. All three are 192×192, 60 fps, start at frame 0, and each one starts exactly where the previous one ends. "Play in order" runs them back to back to show the hand-off.</p>
+    <p class="lede" style="margin-top:14px;font-size:14px">Each animated tile loops with a 1 s pause on its last frame. All four are 192×192 at 60 fps. Locked is the same picture as the first frame of connect and the last frame of relock, so each file picks up exactly where the previous one ends. "Play in order" runs locked → connect → unlocked → relock → locked to show the hand-off.</p>
   </section>
 
   <section class="panel shim">
@@ -227,28 +235,33 @@ li{margin:4px 0}
   ['shim1','shim2'].forEach(id => lottie.loadAnimation({container: document.getElementById(id), renderer: 'svg', loop: !matchMedia('(prefers-reduced-motion: reduce)').matches, autoplay: true, path: 'v3-shimmer.json'}));
   {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const names = ['connect', 'unlocked', 'relock'];
+    const names = ['locked', 'connect', 'unlocked', 'relock'];
     const st = names.map(n => ({n, tile: document.getElementById('st-' + n).parentElement,
       a: lottie.loadAnimation({container: document.getElementById('st-' + n), renderer: 'svg', loop: false, autoplay: false, path: `v3-${n}.json`})}));
+    const [lock, ...moving] = st;
     let mode = 'loop', timers = [];
+    const later = (fn, ms) => timers.push(setTimeout(fn, ms));
     const clear = () => { timers.forEach(clearTimeout); timers = []; };
     const loopAll = () => {
       mode = 'loop'; clear();
-      st.forEach(x => { x.tile.classList.remove('on'); if (reduce) x.a.goToAndStop(x.a.totalFrames - 1, true); else x.a.goToAndPlay(0, true); });
+      st.forEach(x => x.tile.classList.remove('on'));
+      lock.a.goToAndStop(0, true);
+      moving.forEach(x => reduce ? x.a.goToAndStop(x.a.totalFrames - 1, true) : x.a.goToAndPlay(0, true));
     };
-    st.forEach((x, i) => x.a.addEventListener('complete', () => {
-      if (mode === 'loop') { if (!reduce) timers.push(setTimeout(() => mode === 'loop' && x.a.goToAndPlay(0, true), 1000)); return; }
+    moving.forEach((x, i) => x.a.addEventListener('complete', () => {
+      if (mode === 'loop') { if (!reduce) later(() => mode === 'loop' && x.a.goToAndPlay(0, true), 1000); return; }
       x.tile.classList.remove('on');
-      const next = st[i + 1];
+      const next = moving[i + 1];
       if (next) { next.tile.classList.add('on'); next.a.goToAndPlay(0, true); }
-      else timers.push(setTimeout(loopAll, 1200));
+      else { lock.tile.classList.add('on'); later(loopAll, 1200); }
     }));
     let ready = 0;
-    st.forEach(x => x.a.addEventListener('DOMLoaded', () => { if (++ready === 3) loopAll(); }));
+    st.forEach(x => x.a.addEventListener('DOMLoaded', () => { if (++ready === st.length) loopAll(); }));
     document.getElementById('seq').addEventListener('click', () => {
       mode = 'seq'; clear();
       st.forEach(x => { x.tile.classList.remove('on'); x.a.goToAndStop(0, true); });
-      st[0].tile.classList.add('on'); st[0].a.goToAndPlay(0, true);
+      lock.tile.classList.add('on');
+      later(() => { lock.tile.classList.remove('on'); moving[0].tile.classList.add('on'); moving[0].a.goToAndPlay(0, true); }, 1000);
     });
   }
   window.__anim = anim;

@@ -303,6 +303,16 @@ def part(name, start, end, label):
     print(f"wrote {os.path.relpath(path, ROOT)}  {os.path.getsize(path) / 1024:.1f} KB, {n} frames ({(n - 1) / FR:.2f} s)")
 
 
+# locked (default) state: the resting crest only, as one still frame. Same canvas as the others,
+# and the same picture as frame 0 of connect and the last frame of relock.
+locked = json.loads(json.dumps(data))
+locked["layers"] = [L_ for L_ in locked["layers"] if L_["nm"] == "Crest"]
+for L_ in locked["layers"]: L_.update({"ind": 1, "ip": 0, "op": 1, "st": 0})
+locked.update({"op": 1, "nm": "EPIISOD V3 crest locked", "markers": []})
+with open(os.path.join(ROOT, "lottie", "v3-locked.json"), "w") as f:
+    json.dump(locked, f, separators=(",", ":"))
+print(f"wrote lottie/v3-locked.json  {os.path.getsize(os.path.join(ROOT, 'lottie', 'v3-locked.json')) / 1024:.1f} KB, 1 frame")
+
 part("v3-connect.json", 0, CONNECT_END, "connect")
 part("v3-unlocked.json", U, UNLOCK_END, "unlocked")
 part("v3-relock.json", UNLOCK_END, RELOCK_END, "relock")
