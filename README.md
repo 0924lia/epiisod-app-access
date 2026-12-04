@@ -18,6 +18,14 @@ python3 -m http.server 4317
 
 Then visit http://localhost:4317. Fonts (Albert Sans, Playfair Display) load from Google Fonts.
 
+## V3 as Lottie
+
+`lottie/v3-crest.json` is the V3 crest as a Lottie file (192×192, 60 fps, markers `connect`, `unlock`, `relock`). Preview it at `lottie/index.html`. It is generated from the SVGs in `assets/` and the CSS timings by:
+
+```bash
+python3 tools/gen_v3_lottie.py
+```
+
 ## Where things are
 
 - `index.html`: markup, CSS and the small state machine (`data-state="idle | connecting | unlocked | locking"`). Timings are in the notes section at the bottom of the page and in the CSS.
