@@ -117,9 +117,14 @@ li{margin:4px 0}
       </table>
       <h2 style="margin-top:18px">For the app</h2>
       <ul>
-        <li>File: <a href="v3-crest.json" download>v3-crest.json</a>, 192×192, 60 fps. The crest is centred with 34 px around it for the glow; place it so the crest sits where it does on the card.</li>
-        <li>Play <code>connect</code> on tap. If the lock answers later than 1.5 s, hold its last frame until it does.</li>
-        <li>On success play <code>unlock</code> and keep its last frame while the native "Relocks in 5s" counts down, then play <code>relock</code>.</li>
+        <li>Three files, one per step, each starting at frame 0 and ending on its final pose. All 192×192, 60 fps, with the crest centred and 34 px around it for the glow; place them so the crest sits where it does on the card.
+          <ul>
+            <li><a href="v3-connect.json" download>v3-connect.json</a> (1.5 s): play on tap. If the lock answers later, keep its last frame until it does.</li>
+            <li><a href="v3-unlocked.json" download>v3-unlocked.json</a> (2.4 s): play on success, then keep its last frame while the native "Relocks in 5s" counts down.</li>
+            <li><a href="v3-relock.json" download>v3-relock.json</a> (0.6 s): play when the countdown ends.</li>
+          </ul>
+        </li>
+        <li>Each file starts exactly where the previous one ends, so swapping files between steps doesn't jump. All three in one file with markers: <a href="v3-crest.json" download>v3-crest.json</a>.</li>
         <li>No text, expressions, blur or image layers; outline and sweep use alpha mattes and trim paths.</li>
       </ul>
     </section>

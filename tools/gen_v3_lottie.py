@@ -278,6 +278,35 @@ with open(OUT, "w") as f:
     json.dump(data, f, separators=(",", ":"))
 print(f"wrote {os.path.relpath(OUT, ROOT)}  {os.path.getsize(OUT) / 1024:.1f} KB, {len(layers)} layers")
 
+
+# ---------- the same timeline as three separate files, each starting at frame 0 ----------
+def shift(node, d):
+    if isinstance(node, dict):
+        k = node.get("k")
+        if isinstance(k, list) and k and isinstance(k[0], dict) and "t" in k[0]:
+            for key in k: key["t"] = round(key["t"] - d, 3)
+        for v in node.values(): shift(v, d)
+    elif isinstance(node, list):
+        for v in node: shift(v, d)
+
+
+def part(name, start, end, label):
+    """Frames start..end of the full file; the last frame is the end state, so players stop on it."""
+    p = json.loads(json.dumps(data))
+    shift(p["layers"], start)
+    n = end - start + 1
+    for L_ in p["layers"]: L_.update({"ip": 0, "op": n, "st": 0})
+    p.update({"op": n, "nm": f"EPIISOD V3 crest {label}", "markers": []})
+    path = os.path.join(ROOT, "lottie", name)
+    with open(path, "w") as f:
+        json.dump(p, f, separators=(",", ":"))
+    print(f"wrote {os.path.relpath(path, ROOT)}  {os.path.getsize(path) / 1024:.1f} KB, {n} frames ({(n - 1) / FR:.2f} s)")
+
+
+part("v3-connect.json", 0, CONNECT_END, "connect")
+part("v3-unlocked.json", U, UNLOCK_END, "unlocked")
+part("v3-relock.json", UNLOCK_END, RELOCK_END, "relock")
+
 # ---------- shimmer only: the full-colour crest with the same light sweep, on a loop ----------
 # 124x124 (no glow, so no padding). One 0.8 s sweep, then a 1.2 s rest: 2 s per loop.
 SH_OP = 120
