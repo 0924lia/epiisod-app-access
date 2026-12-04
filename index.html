@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Access Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;600;700&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#efedeb; --panel:#ffffff; --ink:#24120c; --muted:#74615a; --line:#dcd7d3; --chip:#f4f2f0; --accent:#896d42;
+  /* brand tokens (Figma variables) */
+  --ep-chocolate-700:#24120c; --ep-chocolate-600:#391d13; --ep-chocolate-500:#74615a; --ep-chocolate-400:#a59994;
+  --ep-chocolate-200:#ebe8e7; --ep-chocolate-100:#f4f2f0; --ep-lus-bronze:#b6945f; --ep-bronze-500:#d0a77f; --ep-bronze-700:#896d42;
+  --ease-out:cubic-bezier(.2,.8,.2,1); --ease-soft:cubic-bezier(.4,0,.2,1); --ease-spring:cubic-bezier(.34,1.45,.55,1);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#1b1918; --panel:#262321; --ink:#f4f2f0; --muted:#a59994; --line:#3a3532; --chip:#2f2b29; --accent:#d7c5a9; }
+}
+:root[data-theme="dark"]{ --bg:#1b1918; --panel:#262321; --ink:#f4f2f0; --muted:#a59994; --line:#3a3532; --chip:#2f2b29; --accent:#d7c5a9; }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Albert Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+img{display:block}
+
+/* ---------- presentation chrome ---------- */
+header.top{max-width:1320px;margin:0 auto;padding:28px 16px 8px;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:"Playfair Display",serif;font-weight:400;font-size:30px;margin:4px 0 0;line-height:1.2}
+.lede{margin:6px 0 0;color:var(--muted);font-size:14px;max-width:560px;line-height:1.5}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:999px;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:13px}
+.btn:hover{border-color:var(--accent)}
+.stage{max-width:1320px;margin:0 auto;padding:20px 16px 8px;display:flex;flex-wrap:wrap;justify-content:center;gap:28px}
+.col{display:flex;flex-direction:column;align-items:center;gap:12px}
+.col-label{display:flex;gap:8px;align-items:baseline}
+.col-label b{font-weight:600;font-size:14px}
+.col-label span{font-size:13px;color:var(--muted)}
+.device-wrap{position:relative;width:calc(391px * var(--s,1));height:calc(828px * var(--s,1))}
+.device{position:absolute;left:0;top:0;width:391px;height:828px;transform:scale(var(--s,1));transform-origin:0 0;
+  background:#0c0b0b;border-radius:56px;padding:8px;box-shadow:0 30px 60px -20px rgba(36,18,12,.45),0 0 0 1px rgba(255,255,255,.06) inset}
+.android .device{border-radius:40px}
+
+/* ---------- phone screen (static: no scrolling) ---------- */
+.screen{position:relative;width:375px;height:812px;border-radius:48px;overflow:hidden;background:var(--ep-chocolate-100);isolation:isolate}
+.android .screen{border-radius:32px}
+.hero{position:absolute;left:0;top:0;width:375px;height:434px;
+  background:radial-gradient(120% 80% at 80% 10%,rgba(255,236,214,.35),transparent 55%),
+             radial-gradient(90% 70% at 10% 60%,rgba(120,84,62,.55),transparent 70%),
+             linear-gradient(165deg,#9b8574 0%,#5c4235 45%,#2d1c15 100%)}
+.status{position:absolute;z-index:20;left:0;right:0;top:0;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;color:#fff;font-weight:600;font-size:15px;pointer-events:none}
+.status .icons{display:flex;gap:6px;align-items:center}
+.island{position:absolute;z-index:21;left:50%;top:11px;width:120px;height:34px;margin-left:-60px;background:#000;border-radius:20px}
+.android .status{height:36px;padding:0 22px;font-size:13px;font-weight:500}
+.android .island{width:12px;height:12px;margin-left:-6px;top:12px;border-radius:50%}
+.homebar{position:absolute;z-index:20;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#111;pointer-events:none}
+.android .homebar{width:108px;height:4px;margin-left:-54px;bottom:7px;background:#222}
+.greet{position:absolute;z-index:2;top:68px;left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;color:#fff}
+.who{display:flex;gap:8px;align-items:center}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#d7c5a9,#896d42);border:2px solid rgba(255,255,255,.8);display:grid;place-items:center;font-size:13px;font-weight:600;color:#24120c}
+.who small{display:flex;gap:6px;align-items:center;font-size:12px;opacity:.9}
+.who strong{display:block;font-family:"Playfair Display",serif;font-weight:400;font-size:18px;line-height:24px}
+.bell{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;position:relative}
+.bell::after{content:"";position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:#ea5826}
+.sheet{position:absolute;left:0;right:0;top:316px;bottom:0;background:var(--ep-chocolate-100);border-top-right-radius:44px;padding:56px 20px 0}
+.sheet h2{font-family:"Playfair Display",serif;font-weight:400;font-size:22px;line-height:32px;margin:0;color:var(--ep-chocolate-700)}
+.sec-head{display:flex;justify-content:space-between;align-items:center}
+.sec-head a{font-size:14px;font-weight:700;color:var(--ep-bronze-700);text-decoration:underline;text-underline-offset:3px}
+.amen{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 4px;margin:22px 0 40px}
+.amen div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;line-height:18px;color:var(--ep-chocolate-600);text-align:center}
+.amen svg{width:28px;height:28px;stroke:var(--ep-chocolate-600);fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.amen .more{font-size:11px;text-decoration:underline}
+.promo{margin:16px -20px 0;height:200px;position:relative;overflow:hidden;background:repeating-linear-gradient(135deg,#3b2117 0 18px,#432619 18px 36px)}
+.promo span{position:absolute;inset:18px 22px;border:1px dashed rgba(215,197,169,.5);border-radius:10px;display:grid;place-items:center;color:#d7c5a9;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.nav{position:absolute;z-index:15;left:20px;right:20px;bottom:22px;height:55px;border-radius:999px;background:rgba(255,255,255,.62);
+  backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 8px 24px rgba(36,18,12,.18);display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 8px}
+.nav .active{display:flex;align-items:center;gap:8px;background:#fff;height:39px;padding:0 16px;border-radius:999px;font-size:12px;letter-spacing:.04em;color:var(--ep-chocolate-600)}
+.nav svg{width:24px;height:24px}
+.android .nav{bottom:20px}
+
+/* =========================================================
+   ACCESS CARD — built from Figma get_design_context
+   (nodes 440:3329 v1, 440:3965 v2, 440:4225 v3)
+   ========================================================= */
+.card{position:absolute;z-index:5;top:142px;left:24px;width:327px;height:200px;border-radius:8px;overflow:hidden;
+  background:var(--ep-chocolate-700);border:1px solid var(--ep-chocolate-500);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .25s var(--ease-out),border-color .45s,box-shadow .45s}
+.card:active{transform:scale(.985)}
+.card:focus-visible{outline:2px solid var(--ep-lus-bronze);outline-offset:3px}
+.card *{position:absolute}
+.card .flow,.card .flow *,.type>*,.tapcue>*,.swap *{position:relative}
+.bg{left:-1px;top:-1px;width:327px;height:200px}
+.bg-grad{inset:0;background-image:linear-gradient(192.26deg,#3a1f15 5.7%,#24120c 41.28%,#170a05 97.62%)}
+.type{display:flex;gap:8px;align-items:center}
+.type p{margin:0;font-size:12px;line-height:18px;color:var(--ep-chocolate-400);white-space:nowrap}
+.badge{position:relative;border:1px solid var(--ep-chocolate-200);border-radius:4px;padding:0 4px;font-weight:700;font-size:10px;line-height:12px;color:var(--ep-chocolate-200)}
+.ident{display:flex;flex-direction:column;gap:12px;transform:translateY(-50%)}
+.room{margin:0;font-family:"Playfair Display",serif;font-weight:400;font-size:38px;line-height:38px;color:#fff}
+.status-row{display:flex;gap:12px;align-items:center}
+.on{display:flex;gap:4px;align-items:center}
+.on img{width:8px;height:8px}
+.on p{margin:0;font-weight:300;font-size:12px;text-transform:uppercase;color:var(--ep-chocolate-100);white-space:nowrap}
+.valid{margin:0;font-weight:300;font-size:10px;color:var(--ep-lus-bronze)}
+.tapcue{display:flex;gap:4px;align-items:center}
+.tapcue p{margin:0;font-weight:300;color:#fff;white-space:nowrap}
+
+/* text swap per state */
+.swap{display:inline-grid !important}
+.swap > span{grid-area:1/1;position:relative;transition:opacity .25s,transform .25s}
+.swap > .c,.swap > .u{opacity:0;transform:translateY(5px)}
+.card:not([data-state="idle"]) .swap > .i{opacity:0;transform:translateY(-5px)}
+.card[data-state="connecting"] .swap > .c{opacity:1;transform:none}
+.card[data-state="unlocked"] .swap > .u{opacity:1;transform:none}
+.card[data-state="locking"] .swap > .i{opacity:1;transform:none;transition-delay:.2s}
+.count{font-variant-numeric:tabular-nums}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+.key{transition:transform .55s var(--ease-spring)}
+.card[data-state="locking"] .key{transition:transform .45s cubic-bezier(.5,0,.3,1.2)}
+
+/* ----- v1 (440:3329, animation from 441:4888) ----- */
+.v1 .bg img{left:0;top:-27px;width:351px;height:227px}
+.v1 .type{left:15px;top:11px}
+.v1 .ident{left:15px;top:calc(50% - 18px);width:193px}
+.v1 .flip{left:15px;top:139px;width:293px;display:flex;gap:8px;align-items:center;padding:6px 12px 6px 8px;border-radius:99px;background:var(--ep-chocolate-600);overflow:visible;transition:background .35s var(--ease-soft),box-shadow .35s}
+.v1 .flip > *{position:relative}
+/* idle (441:5044): dark pill, bronze-700 disc, cream key */
+.v1 .keydisc{display:flex;padding:8px;border-radius:99px;background:var(--ep-bronze-700);transition:background .35s var(--ease-soft)}
+.v1 .keydisc .key{position:relative;width:16px;height:16px;transition:opacity .25s,transform .35s var(--ease-out)}
+.v1 .keydisc .check{position:absolute;left:8px;top:8px;width:16px;height:16px;opacity:0;transform:scale(.5);transition:opacity .25s,transform .45s var(--ease-spring)}
+/* connecting (441:5090): light pill, chocolate disc, the gold comet arc from the frame orbits the key */
+.v1 .keydisc .carc{position:absolute;left:-2px;top:-2px;width:36px;height:36px;opacity:0;transition:opacity .25s}
+.v1[data-state="connecting"] .flip{background:#fbfaf7}
+.v1[data-state="connecting"] .keydisc{background:var(--ep-chocolate-600)}
+.v1[data-state="connecting"] .keydisc .carc{opacity:1;animation:spin 1s linear infinite}
+/* unlocked (441:5136): cream pill with bronze outline, jade-600 disc (#05855e, from the Figma frame), key becomes a check */
+.v1[data-state="unlocked"] .flip{background:var(--ep-chocolate-100);box-shadow:0 0 0 1px var(--ep-bronze-700)}
+.v1[data-state="unlocked"] .keydisc{background:#05855e}
+.v1[data-state="unlocked"] .keydisc .key{opacity:0;transform:scale(.5) rotate(-30deg)}
+.v1[data-state="unlocked"] .keydisc .check{opacity:1;transform:none}
+.v1 .flip .label{flex:1 0 0;font-weight:600;font-size:14px;color:#fff;transition:color .35s}
+.v1 .flip .hint{font-size:12px;color:var(--ep-chocolate-400);white-space:nowrap;text-align:right;transition:color .35s}
+.v1[data-state="connecting"] .flip .label,.v1[data-state="unlocked"] .flip .label{color:var(--ep-chocolate-700)}
+.v1[data-state="connecting"] .flip .hint{color:var(--ep-chocolate-500)}
+.v1[data-state="unlocked"] .flip .hint{color:var(--ep-bronze-700)}
+
+/* ----- v2 (440:3965, animation from 441:4887) ----- */
+.v2 .logo{right:-29px;top:100px;width:120px;height:120px}
+.v2 .type{left:15px;top:13px;width:295px;justify-content:space-between}
+.v2 .ident{left:147px;top:50%;width:137px}
+.v2 .on p{color:var(--ep-bronze-500)}
+.v2[data-state="unlocked"]{border-color:var(--ep-chocolate-500);box-shadow:none}
+.v2 .dial{left:31px;top:51px;width:100px;height:100px}
+.v2 .ring-o{left:0;top:0;width:100px;height:100px}
+/* connecting: two short comet arcs travel round the ring */
+.v2 .spin{inset:0;opacity:0;transition:opacity .3s}
+.v2 .spin .a{left:.74px;top:5.83px;width:24.7622px;height:31.4852px}
+.v2 .spin .b{left:74.5px;top:62.68px;width:24.7622px;height:31.4852px}
+.v2[data-state="connecting"] .spin{opacity:1;animation:spin 1.1s linear infinite}
+/* unlocked: arcs sweep closed into the full ring */
+.v2 .full{inset:0;opacity:0;transform:rotate(-140deg);transition:opacity .3s,transform .75s var(--ease-out)}
+.v2 .full .a{left:.74px;top:-1px;width:100.262px;height:95.1673px}
+.v2 .full .b{left:-1px;top:5.83px;width:100.262px;height:95.1673px}
+.v2[data-state="unlocked"] .full{opacity:1;transform:none}
+/* inner disc: #F8F5EF → #E9DFD0 (connecting) → white (unlocked) */
+.v2 .ring-i{left:39px;top:59px;width:84px;height:84px;transition:opacity .4s}
+.v2 .ri-c,.v2 .ri-u{opacity:0}
+.v2[data-state="connecting"] .ri-c{opacity:1}
+.v2[data-state="unlocked"] .ri-u{opacity:1}
+/* door icon (441:5522/5528/5535): handle presses down while connecting,
+   springs back level and turns green with a white door when unlocked */
+.v2 .knob{left:72px;top:86px;width:27.5px;height:32px;transition:transform .4s var(--ease-soft)}
+.v2 .knob img,.v2 .knob .handle{left:0;top:0;width:27.5px;height:32px}
+.v2 .knob .du,.v2 .knob .hu{opacity:0;transition:opacity .35s var(--ease-soft)}
+.v2 .handle{transform-origin:12.3px 11px;transition:transform .55s var(--ease-spring)}
+.v2[data-state="connecting"] .handle{transform:rotate(31deg);transition:transform .35s cubic-bezier(.5,0,.2,1)}
+.v2[data-state="unlocked"] .knob .du,.v2[data-state="unlocked"] .knob .hu{opacity:1}
+.v2[data-state="unlocked"] .knob{transform:translateY(-1px)}
+.v2 .lockstate{justify-items:end}
+.v2 .lockstate span{font-weight:300;font-size:10px;color:#fff;white-space:nowrap}
+.v2 .tapcue{left:81px;top:167px;transform:translateX(-50%)}
+.v2 .tapcue > span{display:flex;gap:4px;align-items:center;justify-content:center;white-space:nowrap}
+.v2 .tapcue img{width:12px;height:12px}
+.v2 .tapcue em{font-style:normal;font-weight:300;font-size:10px;color:#fff}
+.v2[data-state="connecting"] .tapcue .c img{animation:spin 1s linear infinite}
+
+/* ----- v3 (440:4225) — four beats:
+   1 Connecting  0.1–1.6 s  fine bronze line traces the quatrefoil, warm glow builds with it
+   2 Unlock      1.6–2.2 s  metal rises through the monogram from the bottom (no scale), haptic
+   3 Light       2.2–3.0 s  one soft highlight sweeps the metal, glow eases down
+   4 Welcome     3.0–5.2 s  holds as polished metal, then cools to tone-on-tone over 0.6 s */
+@property --trace{syntax:'<angle>';inherits:false;initial-value:0deg}
+.v3 .type{left:19px;top:15px}
+.v3 .ident{left:19px;top:calc(50% - 1px);width:193px}
+.v3 .tapcue{left:19px;top:169px}
+.v3 .tapcue > span{display:flex;gap:4px;align-items:center;white-space:nowrap}
+.v3 .tapcue img{width:12px;height:12px}
+.v3 .tapcue em{font-style:normal;font-weight:300;font-size:12px;color:#fff}
+.v3[data-state="connecting"] .tapcue .c img{animation:spin 1s linear infinite}
+.v3 .relock{left:246px;top:170px;margin:0;font-weight:300;font-size:10px;color:var(--ep-chocolate-500);white-space:nowrap;opacity:0;transition:opacity .25s}
+.v3[data-state="unlocked"] .relock{opacity:1}
+.v3 .relock *{position:relative}
+.v3 .crest{left:calc(50% + 67.5px - 62px);top:calc(50% - 8px - 62px);width:124px;height:124px}
+.v3 .crest > img,.v3 .crest > span{inset:0;width:124px;height:124px}
+/* 1 — trace: bronze outline revealed round the shape, with a light comet head */
+.v3 .trace,.v3 .head{opacity:0;transition:opacity .6s var(--ease-soft)}
+.v3 .trace{-webkit-mask:conic-gradient(from 0deg,#000 var(--trace),transparent var(--trace));mask:conic-gradient(from 0deg,#000 var(--trace),transparent var(--trace))}
+.v3 .head{-webkit-mask:conic-gradient(from calc(var(--trace) - 28deg),transparent 0deg,rgba(0,0,0,.9) 26deg,transparent 28deg);mask:conic-gradient(from calc(var(--trace) - 28deg),transparent 0deg,rgba(0,0,0,.9) 26deg,transparent 28deg)}
+.v3[data-state="connecting"] .trace,.v3[data-state="connecting"] .head{opacity:1;animation:trace 1.4s cubic-bezier(.45,0,.3,1) forwards}
+.v3[data-state="unlocked"] .trace,.v3[data-state="locking"] .trace{--trace:360deg}
+.v3[data-state="unlocked"] .trace{opacity:1}
+@keyframes trace{from{--trace:0deg}to{--trace:360deg}}
+.v3 .warm{opacity:0;transition:opacity .6s var(--ease-soft)}
+.v3[data-state="connecting"] .warm{animation:haloIn 1.4s cubic-bezier(.45,0,.3,1) forwards}
+.v3[data-state="unlocked"] .warm{opacity:1}
+/* 2 — metal rises from the bottom with a soft edge */
+.v3 .metal{opacity:0;-webkit-mask:linear-gradient(to top,#000 45%,transparent 55%) 0 0/100% 220% no-repeat;mask:linear-gradient(to top,#000 45%,transparent 55%) 0 0/100% 220% no-repeat}
+.v3[data-state="unlocked"] .metal{opacity:1;-webkit-mask-position:0 100%;mask-position:0 100%;transition:-webkit-mask-position .6s cubic-bezier(.3,0,.2,1),mask-position .6s cubic-bezier(.3,0,.2,1)}
+.v3[data-state="locking"] .metal{-webkit-mask-position:0 100%;mask-position:0 100%;transition:opacity .6s var(--ease-soft)}
+/* 3 — light catches */
+.v3 .halo{left:-34px !important;top:-34px !important;width:192px !important;height:192px !important;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(222,186,140,.14) 0%,rgba(182,148,95,.05) 40%,rgba(182,148,95,0) 66%)}
+/* glow builds with the outline trace: same 1.4 s, same easing, so it grows as the line travels */
+.v3[data-state="connecting"] .halo{animation:haloIn 1.4s cubic-bezier(.45,0,.3,1) forwards}
+@keyframes haloIn{from{opacity:0}to{opacity:1}}
+/* after unlock it carries on from full and eases down to a faint warmth */
+.v3[data-state="unlocked"] .halo{animation:haloOut 2s ease-in-out .4s 1 both}
+@keyframes haloOut{from{opacity:1}to{opacity:.3}}
+.v3[data-state="locking"] .halo{opacity:.25;transition:opacity .6s var(--ease-soft)}
+.v3 .sheen{opacity:0;pointer-events:none;
+  -webkit-mask:url(assets/v3u-logo.svg) center/124px 124px no-repeat;mask:url(assets/v3u-logo.svg) center/124px 124px no-repeat;
+  background:linear-gradient(115deg,rgba(255,248,235,0) 42%,rgba(255,248,235,.9) 50%,rgba(255,248,235,0) 58%);background-size:300% 100%;background-position:100% 0}
+.v3[data-state="unlocked"] .sheen{animation:sheen .8s cubic-bezier(.45,0,.25,1) .6s 1 both}
+@keyframes sheen{0%{opacity:0;background-position:100% 0}15%{opacity:1}85%{opacity:1}100%{opacity:0;background-position:0% 0}}
+/* 4 — cool back: everything fades to the tone-on-tone crest (locking state, 0.6 s) */
+.v3[data-state="locking"] .halo{opacity:0}
+
+/* ---------- notes ---------- */
+.notes{max-width:1320px;margin:12px auto 48px;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.note h3{margin:0 0 10px;font-size:15px;font-weight:600}
+.note p,.note li{font-size:13px;line-height:1.55;color:var(--muted)}
+.note ul{margin:0;padding-left:18px}
+.note table{width:100%;border-collapse:collapse;font-size:13px}
+.note td,.note th{text-align:left;padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.note th{font-weight:600;color:var(--muted);font-size:12px}
+.note td:last-child{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:8px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+@media (prefers-reduced-motion: reduce){ .card,.card *{transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <div class="eyebrow">EPIISOD Living · Home</div>
+    <h1>Access card: lock and unlock</h1>
+    <p class="lede">The three card versions, built from the Figma file with its own assets. Tap a card (or press Enter on it) to run the flow: connecting → unlocked → automatic relock.</p>
+  </div>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Platform">
+      <button data-platform="ios" aria-pressed="true">iOS</button>
+      <button data-platform="android" aria-pressed="false">Android</button>
+    </div>
+    <div class="seg" role="group" aria-label="Animation speed">
+      <button data-speed="0.25" aria-pressed="false">0.25×</button>
+      <button data-speed="0.5" aria-pressed="false">0.5×</button>
+      <button data-speed="1" aria-pressed="true">1×</button>
+    </div>
+    <button class="btn" id="playAll">Play all</button>
+  </div>
+</header>
+
+<main class="stage" id="stage"></main>
+
+<section class="notes">
+  <div class="note">
+    <h3>Timing</h3>
+    <table>
+      <tr><th>Step</th><th>What happens</th><th>Time</th></tr>
+      <tr><td>Press</td><td>Card scales to 98.5%</td><td>250 ms</td></tr>
+      <tr><td>Connecting</td><td>v1: gold comet arc orbits the key. v2: two light arcs travel round the ring, disc darkens to #E9DFD0, door handle presses down. v3: a fine bronze line traces the quatrefoil while a warm glow builds behind it (1.5 s). Placeholder for the SALTO handshake</td><td>~900 ms</td></tr>
+      <tr><td>Unlock</td><td>v1: pill turns from dark to cream with a bronze outline, circle turns jade (from the Figma frame), key becomes a check. v2: arcs sweep closed into a full ring, disc turns white, door handle springs back level and turns green. v3: metal rises through the monogram from the bottom, then one highlight sweep while the glow eases down; holds, then cools back over 0.6 s</td><td>450–750 ms</td></tr>
+      <tr><td>Unlocked</td><td>Relock countdown. Should follow the lock's real relock time</td><td>5 s</td></tr>
+      <tr><td>Lock</td><td>Everything returns to rest</td><td>600 ms</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <h3>Where the frames come from</h3>
+    <ul>
+      <li>Every state uses the assets from the V1, V2 and V3 animation frames in Figma.</li>
+      <li>The motion between the frames (speeds, easing, the sheen on v3) is added in code.</li>
+      <li>v1's spinning arc is the arc from the connecting frame, saved as its own file so it can turn on its own.</li>
+    </ul>
+  </div>
+  <div class="note">
+    <h3>Taking this to Lottie</h3>
+    <p>The motion here is done in code on your exact Figma assets. Once the team agrees on it, the matching Lottie can be exported from Figma with your vectors, so the app files match the design exactly.</p>
+  </div>
+</section>
+
+<script>
+let speed = 1;
+const RELOCK_S = 5, CONNECT_MS = 900, LOCK_MS = 600;
+const A = 'assets/';
+const sun = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round"><circle cx="8" cy="9" r="3"/><path d="M8 2.5v1.5M2.5 9H4M12 9h1.5M4 5l1 1M12 5l-1 1M3 13h10"/></svg>';
+const bell = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#24120c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
+const amen = [
+  ['Reception','<path d="M5 18h18M7 18a7 7 0 0 1 14 0M14 9V7m-2 0h4"/><path d="M4 21h20"/>'],
+  ['Gym','<path d="M8 10v8M11 9v10M17 9v10M20 10v8M11 14h6M5 12v4M23 12v4"/>'],
+  ['Study Hub','<rect x="5" y="5" width="16" height="12" rx="1.5"/><path d="M9 21h6"/><circle cx="20" cy="19" r="3"/><path d="M22.2 21.2 24 23"/>'],
+  ['Outdoor Pool','<path d="M9 4v14M19 4v14M9 8h10M9 13h10M4 21c2 0 2-1.5 4-1.5S10 21 12 21s2-1.5 4-1.5S18 21 20 21s2-1.5 4-1.5"/>'],
+  ['Kitchen & Dining','<path d="M8 4v6a2 2 0 0 0 4 0V4M10 12v12M18 4c-2 1-3 4-3 7h3v13"/>'],
+  ['Laundry','<rect x="6" y="4" width="16" height="20" rx="2"/><circle cx="14" cy="15" r="5"/><path d="M9 8h2"/>'],
+  ['Bike Area','<path d="M14 25s-8-7.2-8-13a8 8 0 0 1 16 0c0 5.8-8 13-8 13z"/><circle cx="11" cy="13" r="2"/><circle cx="17" cy="13" r="2"/><path d="m11 13 2-3h2l2 3"/>'],
+  ['View more','<circle cx="14" cy="14" r="10"/><path d="M10 14h.01M14 14h.01M18 14h.01" stroke-width="2"/>'],
+];
+const sh = 'style="filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))"';
+const navIcons = `
+  <span class="active"><svg viewBox="0 0 24 24" fill="#391d13"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-5v-5h-4v5H5a1 1 0 0 1-1-1z"/></svg>HOME</span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" ${sh}><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" ${sh}><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.5"/></svg>
+  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" ${sh}><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg>
+  <svg viewBox="0 0 24 24" fill="#fff" ${sh}><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/></svg>`;
+
+const badge = '<span class="badge">SALTO</span>';
+const cards = {
+  1:{label:'v1', sub:'Pill button', html:`
+    <div class="bg"><img src="${A}v1-bg.svg" alt="" width="351" height="227"></div>
+    <div class="type"><p>MOBILE KEY</p>${badge}</div>
+    <div class="ident flow"><p class="room">1048A</p>
+      <div class="status-row"><div class="on"><img src="${A}v1-status-dot.svg" alt="" width="8" height="8"><p>Active</p></div><p class="valid">Valid until [Mmm YYYY]</p></div></div>
+    <div class="flip">
+      <div class="keydisc"><img class="key" src="${A}v1-key-icon.svg" alt="" width="16" height="16"><img class="check" src="${A}v1u-icon.svg" alt="" width="16" height="16"><img class="carc" src="${A}v1c-arc.svg" alt="" width="36" height="36"></div>
+      <span class="label swap"><span class="i">TAP TO UNLOCK</span><span class="c">UNLOCKING...</span><span class="u">Welcome home.</span></span>
+      <span class="hint swap"><span class="i">Hold near lock</span><span class="c">Keep phone close</span><span class="u">Unlocked (<span class="count">5</span>s)</span></span>
+    </div>`},
+  2:{label:'v2', sub:'Large key circle', html:`
+    <div class="bg"><div class="bg-grad"></div><img class="logo" src="${A}v2-logo.svg" alt="" width="120" height="120"></div>
+    <div class="type"><p>MOBILE KEY ACCESS</p><span class="lockstate swap"><span class="i">LOCKED</span><span class="c">UNLOCKING</span><span class="u">LOCKS IN <span class="count">5</span>s</span></span></div>
+    <div class="ident flow"><p class="room">1048A</p>
+      <div class="on"><img src="${A}v2-status-dot.svg" alt="" width="8" height="8"><p>Active</p></div></div>
+    <div class="dial">
+      <img class="ring-o" src="${A}v2-ring-outer.svg" alt="" width="100" height="100">
+      <div class="spin"><img class="a" src="${A}v2c-arc-a.svg" alt="" width="24.7622" height="31.4852"><img class="b" src="${A}v2c-arc-b.svg" alt="" width="24.7622" height="31.4852"></div>
+      <div class="full"><img class="a" src="${A}v2u-arc-a.svg" alt="" width="100.262" height="95.1673"><img class="b" src="${A}v2u-arc-b.svg" alt="" width="100.262" height="95.1673"></div>
+    </div>
+    <img class="ring-i" src="${A}v2-ring-inner.svg" alt="" width="84" height="84">
+    <img class="ring-i ri-c" src="${A}v2c-ring-inner.svg" alt="" width="84" height="84">
+    <img class="ring-i ri-u" src="${A}v2u-ring-inner.svg" alt="" width="84" height="84">
+    <div class="knob"><img src="${A}v2-door.svg" alt="" width="27.5" height="32"><img class="du" src="${A}v2u-door.svg" alt="" width="27.5" height="32"><div class="handle"><img src="${A}v2-handle.svg" alt="" width="27.5" height="32"><img class="hu" src="${A}v2u-handle.svg" alt="" width="27.5" height="32"></div></div>
+    <div class="tapcue swap">
+      <span class="i"><img src="${A}v2-hand.svg" alt="" width="12" height="12"><em>TAP TO UNLOCK</em></span>
+      <span class="c"><img src="${A}v2c-icon.svg" alt="" width="12" height="12"><em>Connecting...</em></span>
+      <span class="u"><img src="${A}v2u-icon.svg" alt="" width="12" height="12"><em>Unlocked!</em></span>
+    </div>`},
+  3:{label:'v3', sub:'Crest', html:`
+    <div class="bg"><div class="bg-grad"></div></div>
+    <div class="type"><p>MOBILE KEY</p></div>
+    <div class="crest"><span class="halo"></span><img src="${A}v3-logo.svg" alt="" width="124" height="124"><img class="warm" src="${A}v3c-logo.svg" alt="" width="124" height="124"><img class="trace" src="${A}v3-outline.svg" alt="" width="124" height="124"><img class="head" src="${A}v3-outline-light.svg" alt="" width="124" height="124"><img class="metal" src="${A}v3u-logo.svg" alt="" width="124" height="124"><span class="sheen"></span></div>
+    <div class="ident flow"><p class="room">1048A</p><div class="status-row"><p class="valid">Valid until [Mmm YYYY]</p></div></div>
+    <div class="tapcue swap">
+      <span class="i"><img src="${A}v3-hand.svg" alt="" width="12" height="12"><em>Tap to unlock</em></span>
+      <span class="c"><img src="${A}v2c-icon.svg" alt="" width="12" height="12"><em>Unlocking...</em></span>
+      <span class="u"><img src="${A}v3u-dot.svg" alt="" width="12" height="12"><em>Unlocked. Welcome.</em></span>
+    </div>
+    <p class="relock">Relocks in <span class="count">5</span>s</p>`},
+};
+
+function phone(n){
+  const c = cards[n];
+  return `<div class="col"><div class="col-label"><b>${c.label}</b><span>${c.sub}</span></div>
+  <div class="device-wrap"><div class="device"><div class="screen">
+    <div class="status"><span>9:41</span><span class="icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="#fff"><path d="M7.5 2.2c2.2 0 4.2.9 5.7 2.3l1.1-1.1A9.6 9.6 0 0 0 .7 3.4l1.1 1.1a8 8 0 0 1 5.7-2.3zm0 3.2c1.3 0 2.5.5 3.4 1.4l1.1-1.1a6.4 6.4 0 0 0-9 0l1.1 1.1c.9-.9 2.1-1.4 3.4-1.4zm0 3.2c.4 0 .8.2 1.1.5L7.5 10.2 6.4 9.1c.3-.3.7-.5 1.1-.5z"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3" stroke="#fff" opacity=".5"/><rect x="2" y="2" width="18" height="8" rx="2" fill="#fff"/><path d="M23 4v4" stroke="#fff" opacity=".5" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </span></div>
+    <div class="island"></div>
+    <div class="hero"></div>
+    <div class="greet"><div class="who"><div class="avatar">TN</div><div><small>Good morning, ${sun}</small><strong>Tram Nguyen</strong></div></div>
+      <span class="bell">${bell}</span></div>
+    <div class="sheet">
+      <h2>Amenities</h2>
+      <div class="amen">${amen.map(([l,p],i)=>`<div><svg viewBox="0 0 28 28">${p}</svg><span class="${i===7?'more':''}">${l}</span></div>`).join('')}</div>
+      <div class="sec-head"><h2>EPIISOD Experience</h2><a>View all</a></div>
+      <div class="promo"><span>Offer image placeholder</span></div>
+    </div>
+    <div class="card v${n}" data-state="idle" ${n===3?'data-connect="1500"':''} role="button" tabindex="0" aria-label="Unlock room 1048A">${c.html}</div>
+    <nav class="nav">${navIcons}</nav>
+    <div class="homebar"></div>
+  </div></div></div></div>`;
+}
+
+const stage = document.getElementById('stage');
+stage.innerHTML = [1,2,3].map(phone).join('');
+
+// ---------- card state machine: idle → connecting → unlocked → locking → idle ----------
+const players = [];
+document.querySelectorAll('.card').forEach(card=>{
+  let timers = [];
+  const later = (fn,ms)=>timers.push(setTimeout(fn, ms/speed));
+  const clear = ()=>{timers.forEach(clearTimeout); timers=[];};
+  const counts = card.querySelectorAll('.count');
+  const setSpeed = ()=>card.style.setProperty('--k', 1/speed);
+  const set = s=>{ card.dataset.state=s; };
+  const CONNECT = +card.dataset.connect || CONNECT_MS, HOLD = +card.dataset.hold || RELOCK_S*1000;
+  function relock(){ clear(); set('locking'); later(()=>set('idle'), LOCK_MS); }
+  function unlock(){
+    const st = card.dataset.state;
+    if(st==='unlocked'){ relock(); return; }
+    if(st!=='idle') return;
+    clear(); setSpeed(); set('connecting');
+    if(navigator.vibrate) navigator.vibrate(10);
+    later(()=>{
+      set('unlocked');
+      if(navigator.vibrate) navigator.vibrate([0,20,60,20]);
+      const secs = Math.round(HOLD/1000);
+      counts.forEach(c=>c.textContent=secs);
+      for(let i=1;i<=secs;i++) later(()=>counts.forEach(c=>c.textContent=Math.max(secs-i,0)), i*1000);
+      later(relock, HOLD);
+    }, CONNECT);
+  }
+  card.addEventListener('click', unlock);
+  card.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); unlock(); }});
+  players.push({unlock, card});
+});
+document.getElementById('playAll').onclick = ()=>players.forEach(p=>{ if(p.card.dataset.state==='idle') p.unlock(); });
+
+// ---------- controls ----------
+document.querySelectorAll('[data-platform]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-platform]').forEach(x=>x.setAttribute('aria-pressed', x===b));
+  document.body.classList.toggle('android', b.dataset.platform==='android');
+});
+document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-speed]').forEach(x=>x.setAttribute('aria-pressed', x===b));
+  speed = parseFloat(b.dataset.speed);
+  // slow every CSS transition/animation inside the cards by the same factor
+  document.getElementById('speedcss').textContent = speed===1 ? '' :
+    `.card,.card *{transition-duration:calc(var(--d,.45s) / ${speed}) !important;animation-duration:calc(.8s / ${speed}) !important}`;
+});
+
+// ---------- fit phones to the viewport ----------
+function fit(){
+  const W = stage.clientWidth - 32, gap = 28, w = 391;
+  const cols = W >= 3*300+2*gap ? 3 : W >= 2*300+gap ? 2 : 1;
+  const s = Math.min(1, (W-(cols-1)*gap)/cols/w);
+  document.documentElement.style.setProperty('--s', s.toFixed(3));
+}
+addEventListener('resize', fit); fit();
+</script>
+<style id="speedcss"></style>
+</body>
+</html>
